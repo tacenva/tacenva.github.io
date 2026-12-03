@@ -12,6 +12,12 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.14",
+    "marked": "^18.4.0",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "@types/sanitize-html": "^2.16.2"
   }
 }

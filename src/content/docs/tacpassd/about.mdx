@@ -1,0 +1,32 @@
+---
+title: About
+description: The server-side component and Source of Truth for Tacenva password vaults.
+---
+
+## Purpose
+
+Tacpassd is the server-side component of the Tacenva Password Manager. It acts as the Source of Truth for password vaults, providing a central point for maintaining authoritative vault data and coordinating synchronization with connected clients.
+
+Clients maintain local replicas of their vaults, allowing them to access and manage passwords independently of the server's availability. When connected, clients can synchronize their local data with the Source of Truth to keep their replicas up to date.
+
+Tacpassd is optional. Local password management does not require a running server. It is needed when remote access, centralized coordination, or synchronization between devices is required.
+
+## Features
+
+- Centralized password vault management
+- Remote vault access
+- Vault and password record management
+- Client authentication and enrollment
+- User approval and revocation
+- Access control and permission management
+- Vault synchronization
+- HTTPS communication
+- TLS support
+
+## Security
+
+Communication between clients and Tacpassd is protected by HTTPS.
+
+Although Tacpassd acts as the Source of Truth, it does not have the cryptographic material required to decrypt vault contents. Password data remains encrypted, and only authorized clients with the appropriate cryptographic keys can access its contents.
+
+This separates the responsibility of maintaining authoritative vault data from the ability to read that data. Tacpassd coordinates storage, synchronization, and access control without knowing the passwords it manages.

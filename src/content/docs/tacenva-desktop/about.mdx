@@ -1,0 +1,34 @@
+---
+title: About
+description: Overview of Tacenva Desktop, its purpose, features, and security model.
+---
+
+## Purpose
+
+Tacenva Desktop is a desktop application for managing and protecting sensitive information within the Tacenva ecosystem. It follows an offline-first approach, allowing users to access and manage their vaults locally without requiring a permanent network connection.
+
+Unlike a client that depends exclusively on a remote server, Tacenva Desktop can operate as a local Source of Truth or as a replica connected to a remote Source of Truth. This allows users to manage their information independently while also supporting synchronization across devices and trusted networks.
+
+The application currently focuses on password vault management. Support for environment variables and other types of sensitive information is still under development.
+
+## Features
+
+- Offline-first password vault management
+- Local Source of Truth operation
+- Remote Source of Truth connectivity
+- Local vault replicas
+- Vault synchronization
+- Password record management
+- Access control integration
+- Secure communication with remote services
+- Cross-device vault access
+
+Support for environment variables is planned but is not yet available.
+
+## Security
+
+Tacenva Desktop is designed to keep vault contents confidential through client-side encryption. Cryptographic operations required to access vault contents are performed by authorized clients rather than relying on the server to handle readable data.
+
+When operating as a local Source of Truth, the application manages its own authoritative vault data. When operating as a replica, it synchronizes with the configured remote Source of Truth while retaining a local copy for offline access.
+
+This architecture separates data coordination and synchronization from the ability to read sensitive information. A Source of Truth can maintain and distribute encrypted vault data without necessarily having the cryptographic material required to decrypt it.

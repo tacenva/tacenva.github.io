@@ -1,0 +1,422 @@
+---
+interface ReleaseAsset {
+  id: number;
+  name: string;
+  size: number;
+  browser_download_url: string;
+}
+
+interface Props {
+  assets: ReleaseAsset[];
+}
+
+const { assets } = Astro.props;
+
+const formatSize = (bytes: number) => {
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const platforms = [
+  {
+    id: 'darwin',
+    name: 'macOS',
+    architectures: [
+      { id: 'arm64', name: 'Apple Silicon' },
+      { id: 'amd64', name: 'Intel' },
+    ],
+  },
+  {
+    id: 'linux',
+    name: 'Linux',
+    architectures: [
+      { id: 'amd64', name: 'AMD64' },
+      { id: 'arm64', name: 'ARM64' },
+    ],
+  },
+  {
+    id: 'windows',
+    name: 'Windows',
+    architectures: [
+      { id: 'amd64', name: 'AMD64' },
+      { id: 'arm64', name: 'ARM64' },
+    ],
+  },
+];
+
+const getPlatform = (filename: string) => {
+  const name = filename.toLowerCase();
+
+  if (name.includes('darwin') || name.includes('macos')) return 'darwin';
+  if (name.includes('linux')) return 'linux';
+  if (name.includes('windows') || name.endsWith('.exe')) return 'windows';
+
+  return 'other';
+};
+
+const getArchitecture = (filename: string) => {
+  const name = filename.toLowerCase();
+
+  if (name.includes('arm64') || name.includes('aarch64')) return 'arm64';
+  if (name.includes('amd64') || name.includes('x86_64')) return 'amd64';
+
+  return 'unknown';
+};
+
+const getPlatformAssets = (platformId: string) =>
+  assets.filter((asset) => getPlatform(asset.name) === platformId);
+
+const otherAssets = assets.filter(
+  (asset) => getPlatform(asset.name) === 'other'
+);
+---
+
+<div class="release-downloads" data-release-downloads>
+  {assets.length > 0 ? (
+    <>
+      <div class="recommended-download" data-recommended hidden>
+        <span class="recommended-label">RECOMMENDED FOR YOUR DEVICE</span>
+        <div data-recommended-assets></div>
+      </div>
+
+      <div class="other-downloads" data-other-downloads>
+        <div class="other-heading" data-other-heading hidden>
+          Other downloads
+        </div>
+
+        <div class="platform-list">
+          {platforms.map((platform) => {
+            const platformAssets = getPlatformAssets(platform.id);
+
+            if (platformAssets.length === 0) return null;
+
+            return (
+              <section
+                class="platform-group"
+                data-platform-group={platform.id}
+              >
+                <div class="platform-heading">
+                  {platform.id === 'darwin' && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8s-1.8-.8-3-.8c-1.6 0-3.1 1-3.9 2.4-1.7 2.9-.4 7.1 1.2 9.4.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.7-.7 3.2-.7s1.9.7 3.2.7c1.3 0 2.1-1.1 2.9-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-3-.9-3-4.4ZM14.2 6.4c.6-.8 1-1.9.9-3-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3Z"
+                      />
+                    </svg>
+                  )}
+
+                  {platform.id === 'linux' && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        d="M12 2.2c-3.1 0-4.5 2.6-4.5 5.6v3.1c-.8.8-1.7 1.8-2.2 3.1-.5 1.4-.3 2.7.6 3.4.3.3.7.4 1.1.4.1 1.3.9 2.4 2.2 2.4.8 0 1.3-.3 1.8-.7.3.2.7.3 1.1.3s.8-.1 1.1-.3c.5.4 1 .7 1.8.7 1.3 0 2.1-1.1 2.2-2.4.4 0 .8-.1 1.1-.4.9-.7 1.1-2 .6-3.4-.5-1.3-1.4-2.3-2.2-3.1V7.8c-.1-3-1.5-5.6-4.7-5.6Zm-2 5.1c.5 0 .8.4.8.9s-.3.9-.8.9-.8-.4-.8-.9.3-.9.8-.9Zm4 0c.5 0 .8.4.8.9s-.3.9-.8.9-.8-.4-.8-.9.3-.9.8-.9ZM9.5 12c.7.6 1.5.9 2.5.9s1.8-.3 2.5-.9v1.5c-.7.7-1.6 1-2.5 1s-1.8-.3-2.5-1V12Zm-2.7 4.5c-.3-.2-.3-.8 0-1.3.2-.4.5-.8.8-1.1.1.6.5 1.1 1 1.5-.5.5-1.2 1-1.8.9Zm10.4 0c-.6.1-1.3-.4-1.8-.9.5-.4.9-.9 1-1.5.3.3.6.7.8 1.1.3.5.3 1.1 0 1.3Z"
+                      />
+                    </svg>
+                  )}
+
+                  {platform.id === 'windows' && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        d="M2 5.1 10.7 4v7.9H2V5.1Zm9.7-1.2L22 2.5v9.4H11.7V3.9ZM2 12.9h8.7v7.9L2 19.6v-6.7Zm9.7 0H22v9.4l-10.3-1.4v-8Z"
+                      />
+                    </svg>
+                  )}
+
+                  <h3>{platform.name}</h3>
+                </div>
+
+                <div class="download-list">
+                  {platformAssets.map((asset) => {
+                    const architectureId = getArchitecture(asset.name);
+                    const architecture = platform.architectures.find(
+                      (item) => item.id === architectureId
+                    );
+
+                    const architectureName =
+                      architecture?.name || architectureId.toUpperCase();
+
+                    return (
+                      <a
+                        class="download-item"
+                        href={asset.browser_download_url}
+                        data-architecture={architectureId}
+                      >
+                        <span>{architectureName}</span>
+                        <span class="download-meta">
+                          {formatSize(asset.size)}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+
+          {otherAssets.length > 0 && (
+            <section class="platform-group">
+              <div class="platform-heading">
+                <h3>Other</h3>
+              </div>
+
+              <div class="download-list">
+                {otherAssets.map((asset) => (
+                  <a
+                    class="download-item"
+                    href={asset.browser_download_url}
+                  >
+                    <span>{asset.name}</span>
+                    <span class="download-meta">
+                      {formatSize(asset.size)}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    </>
+  ) : (
+    <p>No downloadable assets available.</p>
+  )}
+</div>
+
+<script>
+  const detectPlatform = () => {
+    const userAgent = navigator.userAgent.toLowerCase();
+
+    if (userAgent.includes('android')) return null;
+    if (userAgent.includes('windows')) return 'windows';
+
+    if (
+      userAgent.includes('macintosh') ||
+      userAgent.includes('mac os')
+    ) {
+      return 'darwin';
+    }
+
+    if (userAgent.includes('linux')) return 'linux';
+
+    return null;
+  };
+
+  const detectArchitecture = async (): Promise<string | null> => {
+    const uaData = (
+      navigator as Navigator & {
+        userAgentData?: {
+          getHighEntropyValues?: (
+            hints: string[]
+          ) => Promise<{ architecture?: string }>;
+        };
+      }
+    ).userAgentData;
+
+    if (uaData?.getHighEntropyValues) {
+      try {
+        const values = await uaData.getHighEntropyValues([
+          'architecture',
+        ]);
+
+        if (values.architecture === 'arm') return 'arm64';
+        if (values.architecture === 'x86') return 'amd64';
+      } catch {
+        // Fall back to user-agent detection.
+      }
+    }
+
+    const deviceInfo = (
+      navigator.platform + ' ' + navigator.userAgent
+    ).toLowerCase();
+
+    if (/arm64|aarch64|armv8/.test(deviceInfo)) return 'arm64';
+    if (/x86_64|win64|x64|amd64/.test(deviceInfo)) return 'amd64';
+
+    return null;
+  };
+
+  const initializeDownloads = async () => {
+    const currentPlatform = detectPlatform();
+
+    if (!currentPlatform) return;
+
+    const architecture = await detectArchitecture();
+
+    document
+      .querySelectorAll<HTMLElement>('[data-release-downloads]')
+      .forEach((root) => {
+        const recommended = root.querySelector<HTMLElement>(
+          '[data-recommended]'
+        );
+
+        const recommendedAssets = root.querySelector<HTMLElement>(
+          '[data-recommended-assets]'
+        );
+
+        const otherDownloads = root.querySelector<HTMLElement>(
+          '[data-other-downloads]'
+        );
+
+        const otherHeading = root.querySelector<HTMLElement>(
+          '[data-other-heading]'
+        );
+
+        const platformGroup = root.querySelector<HTMLElement>(
+          `[data-platform-group="${currentPlatform}"]`
+        );
+
+        if (!platformGroup) return;
+
+        const downloadItems = Array.from(
+          platformGroup.querySelectorAll<HTMLAnchorElement>(
+            '.download-item'
+          )
+        );
+
+        let matchingItems = architecture
+          ? downloadItems.filter(
+              (item) => item.dataset.architecture === architecture
+            )
+          : downloadItems;
+
+        if (matchingItems.length === 0) return;
+
+        const recommendedGroup = platformGroup.cloneNode(
+          false
+        ) as HTMLElement;
+
+        const heading = platformGroup.querySelector(
+          '.platform-heading'
+        );
+
+        if (heading) {
+          recommendedGroup.appendChild(heading.cloneNode(true));
+        }
+
+        const downloadList = document.createElement('div');
+        downloadList.className = 'download-list';
+
+        matchingItems.forEach((item) => {
+          downloadList.appendChild(item);
+        });
+
+        recommendedGroup.appendChild(downloadList);
+        recommendedAssets!.appendChild(recommendedGroup);
+
+        recommended!.hidden = false;
+        otherHeading!.hidden = false;
+
+        if (
+          platformGroup.querySelectorAll('.download-item').length === 0
+        ) {
+          platformGroup.remove();
+        }
+
+        if (
+          otherDownloads!.querySelectorAll('.platform-group').length === 0
+        ) {
+          otherDownloads!.hidden = true;
+        }
+      });
+  };
+
+  initializeDownloads();
+</script>
+
+<style>
+  .release-downloads {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .recommended-download {
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+  }
+
+  .recommended-download[hidden],
+  .other-downloads[hidden] {
+    display: none;
+  }
+
+  .recommended-label {
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .platform-list {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .platform-group {
+    min-width: 0;
+  }
+
+  .platform-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .platform-heading svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    color: var(--sl-color-text);
+  }
+
+  .platform-heading h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .download-list {
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .download-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-text);
+    text-decoration: none;
+  }
+
+  .download-item:hover {
+    color: var(--sl-color-text-accent);
+  }
+
+  .download-meta {
+    color: var(--sl-color-gray-3);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .other-heading {
+    margin-bottom: 1rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    .recommended-download {
+      padding: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+title: About
+description: Overview of Tacpass TUI, its purpose, features, and security model.
+---
+
+## Purpose
+
+Tacpass TUI is a terminal-based application for managing password vaults within the Tacenva ecosystem. It provides a lightweight way to access and manage sensitive information directly from the command line.
+
+The application supports local password management without requiring a running server. When remote access or synchronization is needed, it can connect to Tacpassd as part of a networked Tacenva environment.
+
+This allows users to manage their password vaults independently while retaining the ability to work across devices through a remote Source of Truth.
+
+The current implementation focuses on password vault management. Support for environment variables and other types of sensitive information is still under development.
+
+## Features
+
+- Terminal-based password vault management
+- Local vault management
+- Remote Source of Truth connectivity
+- Offline vault access
+- Vault synchronization
+- Password record management
+- Access control integration
+- Secure communication with remote services
+
+Support for environment variables is planned but is not yet available.
+
+## Security
+
+Tacpass TUI is designed to protect vault contents through encryption and client-side cryptographic operations. Access to readable vault data requires the appropriate cryptographic material.
+
+When operating locally, vault data can be managed without depending on a remote service. When connected to Tacpassd, the application communicates with the server over HTTPS and synchronizes encrypted vault data.
+
+This allows Tacpassd to coordinate storage, authentication, access control, and synchronization without requiring access to plaintext passwords.

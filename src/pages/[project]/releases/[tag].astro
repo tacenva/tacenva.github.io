@@ -1,0 +1,183 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ReleaseDownloads from '../../../components/ReleaseDownloads.astro';
+import { marked } from 'marked';
+import sanitizeHtml from 'sanitize-html';
+
+interface ReleaseAsset {
+  id: number;
+  name: string;
+  size: number;
+  browser_download_url: string;
+}
+
+interface Release {
+  id: number;
+  name: string | null;
+  tag_name: string;
+  body: string | null;
+  published_at: string;
+  html_url: string;
+  assets: ReleaseAsset[];
+}
+
+interface Project {
+  slug: string;
+  name: string;
+  repository: string;
+}
+
+export async function getStaticPaths() {
+  const projects: Project[] = [
+    {
+      slug: 'tacenva-desktop',
+      name: 'Tacenva Desktop',
+      repository: 'tacenva-desktop',
+    },
+    {
+      slug: 'tacpass-tui',
+      name: 'Tacpass TUI',
+      repository: 'tacpass-tui',
+    },
+    {
+      slug: 'tacpassd',
+      name: 'Tacpassd',
+      repository: 'tacpassd',
+    },
+  ];
+
+  const paths = await Promise.all(
+    projects.map(async (project) => {
+      const response = await fetch(
+        `https://api.github.com/repos/tacenva/${project.repository}/releases?per_page=100`,
+        {
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${import.meta.env.GITHUB_TOKEN}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          `Failed to fetch releases for ${project.repository}: ${response.status}`
+        );
+      }
+
+      const releases: Release[] = await response.json();
+
+      return releases.map((release) => ({
+        params: {
+          project: project.slug,
+          tag: release.tag_name,
+        },
+        props: {
+          project,
+          release,
+        },
+      }));
+    })
+  );
+
+  return paths.flat();
+}
+
+const { project, release } = Astro.props;
+
+const title = release.name || release.tag_name;
+
+const publishedDate = new Date(release.published_at).toLocaleDateString(
+  'en-US',
+  {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }
+);
+
+const releaseNotes = sanitizeHtml(
+  await marked.parse(release.body || '')
+);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `${project.name} ${release.tag_name}`,
+    description: `Release notes and downloads for ${project.name} ${release.tag_name}.`,
+  }}
+>
+  <a class="back-link" href={`/${project.slug}/releases/`}>
+    ← All {project.name} releases
+  </a>
+
+  <header class="release-header">
+    <h1>{title}</h1>
+
+    <div class="release-meta">
+      <span>{release.tag_name}</span>
+      <span>·</span>
+      <time datetime={release.published_at}>{publishedDate}</time>
+    </div>
+  </header>
+
+  <section class="release-downloads-section">
+    <h2>Downloads</h2>
+    <ReleaseDownloads assets={release.assets} />
+  </section>
+
+  <section class="release-notes">
+    <h2>Release Notes</h2>
+
+    {releaseNotes ? (
+      <div class="markdown-body" set:html={releaseNotes} />
+    ) : (
+      <p>No release notes provided.</p>
+    )}
+  </section>
+
+  <p class="github-link">
+    <a href={release.html_url} target="_blank" rel="noopener noreferrer">
+      View this release on GitHub ↗
+    </a>
+  </p>
+</StarlightPage>
+
+<style>
+  .back-link {
+    display: inline-block;
+    margin-bottom: 2rem;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+  }
+
+  .release-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .release-header h1 {
+    margin-bottom: 0.75rem;
+  }
+
+  .release-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.9rem;
+  }
+
+  .release-downloads-section,
+  .release-notes {
+    margin-top: 2.5rem;
+  }
+
+  .release-downloads-section h2,
+  .release-notes h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .github-link {
+    margin-top: 2rem;
+  }
+</style>

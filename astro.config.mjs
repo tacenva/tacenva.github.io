@@ -1,7 +1,16 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import { sidebar } from './src/config/sidebar';
 
-// https://astro.build/config
 export default defineConfig({
-    site: 'https://tacenva.github.io',
+  site: 'https://tacenva.github.io',
+  integrations: [
+    starlight({
+      title: 'Tacenva',
+      description: 'Documentation for the Tacenva ecosystem.',
+      sidebar,
+      routeMiddleware: './src/config/routeData.ts',
+      pagefind: false,
+    }),
+  ],
 });

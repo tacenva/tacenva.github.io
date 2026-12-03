@@ -1,0 +1,253 @@
+---
+import ReleaseDownloads from './ReleaseDownloads.astro';
+
+interface Props {
+  repository: string;
+  basePath: string;
+}
+
+interface ReleaseAsset {
+  id: number;
+  name: string;
+  size: number;
+  browser_download_url: string;
+}
+
+interface Release {
+  id: number;
+  name: string | null;
+  tag_name: string;
+  published_at: string;
+  assets: ReleaseAsset[];
+}
+
+const { repository, basePath } = Astro.props;
+
+const response = await fetch(
+  `https://api.github.com/repos/tacenva/${repository}/releases?per_page=100`,
+  {
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${import.meta.env.GITHUB_TOKEN}`,
+    },
+  }
+);
+
+if (!response.ok) {
+  throw new Error(
+    `Failed to fetch releases for ${repository}: ${response.status}`
+  );
+}
+
+const releases: Release[] = await response.json();
+
+const sortedReleases = [...releases].sort(
+  (a, b) =>
+    new Date(b.published_at).getTime() -
+    new Date(a.published_at).getTime()
+);
+
+const latestRelease = sortedReleases[0];
+
+const groupedReleases = sortedReleases.reduce<
+  Record<string, Release[]>
+>((groups, release) => {
+  const match = release.tag_name.match(/^v?(\d+)\./i);
+  const group = match ? `v${match[1]}` : 'Other versions';
+
+  groups[group] ??= [];
+  groups[group].push(release);
+
+  return groups;
+}, {});
+
+const majorVersions = Object.keys(groupedReleases)
+  .filter((version) => version !== 'Other versions')
+  .sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)));
+
+const groups = [
+  ...majorVersions,
+  ...(groupedReleases['Other versions'] ? ['Other versions'] : []),
+];
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
+const releaseUrl = (release: Release) =>
+  `${basePath}${encodeURIComponent(release.tag_name)}/`;
+---
+
+<div class="release-list">
+  {latestRelease && (
+    <section class="latest-release">
+      <span class="latest-label">LATEST RELEASE</span>
+
+      <h2 class="latest-title">
+        <a href={releaseUrl(latestRelease)}>
+          {latestRelease.name || latestRelease.tag_name}
+        </a>
+      </h2>
+
+      <div class="latest-meta">
+        <span>{latestRelease.tag_name}</span>
+        <span>·</span>
+        <time datetime={latestRelease.published_at}>
+          {formatDate(latestRelease.published_at)}
+        </time>
+      </div>
+
+      <div class="latest-downloads">
+        <ReleaseDownloads assets={latestRelease.assets} />
+      </div>
+
+      <a class="latest-link" href={releaseUrl(latestRelease)}>
+        View release →
+      </a>
+    </section>
+  )}
+
+  <section class="all-versions">
+    <h2 class="versions-title">All Versions</h2>
+
+    {groups.map((group) => (
+      <div class="version-group">
+        <h3 class="version-title">
+          {group === 'Other versions' ? group : `${group}.x`}
+        </h3>
+
+        <div class="version-items">
+          {groupedReleases[group].map((release) => (
+            <a class="release-item" href={releaseUrl(release)}>
+              <span class="release-info">
+                <strong>{release.name || release.tag_name}</strong>
+                <span class="release-tag">{release.tag_name}</span>
+              </span>
+
+              <time datetime={release.published_at}>
+                {formatDate(release.published_at)}
+              </time>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  {releases.length === 0 && <p>No releases available.</p>}
+</div>
+
+<style>
+  .release-list {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .latest-release {
+    padding: 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+  }
+
+  .latest-label {
+    display: block;
+    margin-bottom: 0.75rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .latest-title {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .latest-title a {
+    color: var(--sl-color-text);
+    text-decoration: none;
+  }
+
+  .latest-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.85rem;
+  }
+
+  .latest-downloads {
+    margin-top: 1.5rem;
+  }
+
+  .latest-link {
+    display: inline-block;
+    margin-top: 1.25rem;
+    color: var(--sl-color-text-accent);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .all-versions {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .versions-title {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .version-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+  }
+
+  .version-items {
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .release-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-text);
+    text-decoration: none;
+  }
+
+  .release-item:hover strong {
+    color: var(--sl-color-text-accent);
+  }
+
+  .release-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .release-tag,
+  .release-item time {
+    color: var(--sl-color-gray-3);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 600px) {
+    .release-item {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .latest-release {
+      padding: 1rem;
+    }
+  }
+</style>
