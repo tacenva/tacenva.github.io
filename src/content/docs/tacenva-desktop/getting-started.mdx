@@ -3,6 +3,50 @@ title: Getting Started
 description: Install and start using Tacenva Desktop.
 ---
 
-Welcome to Tacenva Desktop.
+import { Image } from 'astro:assets';
+import passwordNewVault from '../../../assets/images/tacenva-desktop/password_001_new vault.png';
+import passwordVaultRecordList from '../../../assets/images/tacenva-desktop/password_002_vault record list.png';
+import sotNew from '../../../assets/images/tacenva-desktop/source of truth_001_new.png';
 
-This section covers installation, initial configuration, and basic usage.
+## Download
+
+1. Download the latest version of Tacenva Desktop from the [Release Page](../releases/).
+2. No installation or additional setup is required. Simply launch the downloaded application.
+
+## Run for the First Time
+
+1. Launch Tacenva Desktop.
+2. Enter your master password to unlock your local data.
+3. Once the application is ready, you can start adding password vaults.
+
+## Add a Password Vault
+
+1. Open the **Password Vault** menu.
+2. Click **New** in the top-right corner.
+3. Enter a name for your vault and select the existing access groups you want to associate with it. You can create and manage access groups from the **Access Control** menu.
+<Image src={passwordNewVault} alt="Creating a new password vault in Tacenva Desktop" />
+
+4. Click **Save** to create the vault.
+5. Once the vault is created, you will see an empty record list. Click **New** in the top-right corner to add your first password record.
+6. Fill in the record details. For example, to save your Instagram credentials:
+   - **Identifier:** Your Instagram username.
+   - **Endpoint:** `instagram.com`.
+   - **Password:** Your Instagram password.
+   - **Renewal Period:** Set an interval to receive reminders when your password is due for renewal.
+7. Click **Save** to store the record.
+<Image src={passwordVaultRecordList} alt="Saving the first password record in Tacenva Desktop" />
+
+Your first password record is now saved. You're ready to use Tacenva!
+
+## Connect to Other Server
+1. Firstly, install tacpassd on your server.
+2. On **source of list** screen, click **New** in left bottom.
+3. Fill in the source of list details. For example:
+   - **Identity:** blank. Or name of your server.
+   - **Address:** ip address or domain of your server.
+   - **Secret Key:** secret key contain public and private key to open encrypted vault. Ask your admin server or follow [this guide](../../tacpassd/getting-started/).
+   - **Sync Mode:** Auto for automatically sync when you open tacenva desktop.
+<Image src={sotNew} alt="New source of truth" />
+
+4. Click **save** to store credential of source of truth. Contact your admin, if error appears.
+5. Open new source of truth. If unapproved yet, contact your admin.

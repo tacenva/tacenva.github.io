@@ -1,8 +1,76 @@
 ---
 title: Getting Started
-description: Install and start using Tacenva Desktop.
+description: Set up and run Tacpassd as your Source of Truth server.
 ---
 
-Welcome to Tacenva Desktop.
+## Download
 
-This section covers installation, initial configuration, and basic usage.
+Download the latest version of Tacpassd for your operating system:
+
+- **Windows:** Download the Windows build from the [Release Page](../release/).
+- **Linux:** Download the Linux build from the [Release Page](../release/).
+- **macOS:** Download the macOS build from the [Release Page](../release/).
+
+## Run for the First Time
+
+### Windows
+
+1. Extract the downloaded archive.
+2. Open the extracted directory.
+3. Double-click `tacpassd.exe` to start the server.
+4. Check the application logs to verify that Tacpassd has started successfully.
+
+### Linux
+
+1. Extract the downloaded archive.
+2. Open a terminal in the extracted directory.
+3. Make the binary executable:
+
+   ```bash
+   chmod +x tacpassd
+   ```
+
+4. Start Tacpassd:
+
+   ```bash
+   ./tacpassd
+   ```
+
+5. Check the application logs to verify that Tacpassd has started successfully.
+
+### macOS
+
+1. Extract the downloaded archive.
+2. Open a terminal in the extracted directory.
+3. Make the binary executable:
+
+   ```bash
+   chmod +x tacpassd
+   ```
+
+4. Start Tacpassd:
+
+   ```bash
+   ./tacpassd
+   ```
+
+5. Check the application logs to verify that Tacpassd has started successfully.
+
+Keep Tacpassd running while clients connect to your server or running on background.
+
+## Access Vault from Tacpassd
+1. To access vault, you have to use Tacenva Desktop or Tacpass TUI. For the first time, you have to init access by command
+
+   ```bash
+   tacpassd --init-access <group name>
+   ```
+
+2. Copy the secret key from the screen.
+3. Save secret key on Tacenva Desktop or Tacpass TUI.
+4. Run this command to approve new user and follow instruction.
+
+   ```bash
+   tacpassd --user-status
+   ```
+
+5. Check again your Tacenva Desktop or Tacpass TUI.
