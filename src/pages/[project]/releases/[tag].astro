@@ -96,7 +96,29 @@ const publishedDate = new Date(release.published_at).toLocaleDateString(
 );
 
 const releaseNotes = sanitizeHtml(
-  await marked.parse(release.body || '')
+  await marked.parse(release.body || ''),
+  {
+    allowedTags: [
+      ...sanitizeHtml.defaults.allowedTags,
+      'img',
+      'div',
+    ],
+    allowedAttributes: {
+      ...sanitizeHtml.defaults.allowedAttributes,
+      '*': ['align'],
+      a: ['href', 'name', 'target', 'rel'],
+      img: ['src', 'alt', 'width', 'height'],
+      div: ['align', 'style'],
+    },
+    allowedStyles: {
+      '*': {
+        display: [/^inline-block$/],
+        margin: [/^\d+px$/],
+        'text-align': [/^left$/],
+      },
+    },
+    allowedSchemes: ['http', 'https', 'mailto'],
+  }
 );
 ---
 
@@ -105,6 +127,18 @@ const releaseNotes = sanitizeHtml(
     title: `${project.name} ${release.tag_name}`,
     description: `Release notes and downloads for ${project.name} ${release.tag_name}.`,
   }}
+  headings={[
+    {
+      depth: 2,
+      slug: 'downloads',
+      text: 'Downloads',
+    },
+    {
+      depth: 2,
+      slug: 'release-notes',
+      text: 'Release Notes',
+    },
+  ]}
 >
   <a class="back-link" href={`/${project.slug}/releases/`}>
     ← All {project.name} releases
@@ -121,12 +155,12 @@ const releaseNotes = sanitizeHtml(
   </header>
 
   <section class="release-downloads-section">
-    <h2>Downloads</h2>
+    <h2 id="downloads">Downloads</h2>
     <ReleaseDownloads assets={release.assets} />
   </section>
 
   <section class="release-notes">
-    <h2>Release Notes</h2>
+    <h2 id="release-notes">Release Notes</h2>
 
     {releaseNotes ? (
       <div class="markdown-body" set:html={releaseNotes} />
@@ -175,6 +209,30 @@ const releaseNotes = sanitizeHtml(
   .release-notes h2 {
     font-size: 1.25rem;
     margin-bottom: 1rem;
+  }
+
+  .release-notes :global(.markdown-body img) {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .release-notes :global(.markdown-body > div[align="left"]) {
+    text-align: left;
+  }
+
+  .release-notes :global(.markdown-body > div[align="left"] > div) {
+    display: inline-block;
+    margin: 8px;
+    vertical-align: top;
+    text-align: center;
+  }
+
+  .release-notes :global(.markdown-body > div[align="left"] img) {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 50%;
   }
 
   .github-link {
