@@ -1,76 +1,117 @@
+
 ---
 title: Getting Started
 description: Set up and run Tacpassd as your Source of Truth server.
 ---
 
+import OSTabs from '../../../components/OSTabs.astro';
+
 ## Download
 
-Download the latest version of Tacpassd for your operating system:
+Download the latest Tacpassd release from the [Release Page](../releases/).
 
-- **Windows:** Download the Windows build from the [Release Page](../release/).
-- **Linux:** Download the Linux build from the [Release Page](../release/).
-- **macOS:** Download the macOS build from the [Release Page](../release/).
+Choose the archive that matches your operating system and extract it to your preferred directory.
+
+<OSTabs syncKey="os">
+  <Fragment slot="windows">
+
+    Extract the archive to a directory such as:
+
+    ```text
+    C:\Program Files\Tacpassd
+    ```
+
+  </Fragment>
+  <Fragment slot="linux">
+
+    Extract the archive to a directory such as:
+
+    ```text
+    /opt/tacpassd
+    ```
+
+  </Fragment>
+  <Fragment slot="macos">
+
+    Extract the archive to a directory such as:
+
+    ```text
+    /opt/tacpassd
+    ```
+
+  </Fragment>
+</OSTabs>
 
 ## Run for the First Time
 
-### Windows
+<OSTabs syncKey="os">
+  <Fragment slot="windows">
 
-1. Extract the downloaded archive.
-2. Open the extracted directory.
-3. Double-click `tacpassd.exe` to start the server.
-4. Check the application logs to verify that Tacpassd has started successfully.
+    1. Open the extracted directory.
+    2. Double-click `tacpassd.exe` to start the server.
+    3. Check the application logs to verify that Tacpassd has started successfully.
 
-### Linux
+  </Fragment>
+  <Fragment slot="linux">
 
-1. Extract the downloaded archive.
-2. Open a terminal in the extracted directory.
-3. Make the binary executable:
+    1. Open a terminal in the extracted directory.
+    2. Make the binary executable:
 
-   ```bash
-   chmod +x tacpassd
-   ```
+       ```bash
+       chmod +x tacpassd
+       ```
 
-4. Start Tacpassd:
+    3. Start Tacpassd:
 
-   ```bash
-   ./tacpassd
-   ```
+       ```bash
+       ./tacpassd
+       ```
 
-5. Check the application logs to verify that Tacpassd has started successfully.
+    4. Check the application logs to verify that Tacpassd has started successfully.
 
-### macOS
+  </Fragment>
+  <Fragment slot="macos">
 
-1. Extract the downloaded archive.
-2. Open a terminal in the extracted directory.
-3. Make the binary executable:
+    1. Open a terminal in the extracted directory.
+    2. Make the binary executable:
 
-   ```bash
-   chmod +x tacpassd
-   ```
+       ```bash
+       chmod +x tacpassd
+       ```
 
-4. Start Tacpassd:
+    3. Start Tacpassd:
 
-   ```bash
-   ./tacpassd
-   ```
+       ```bash
+       ./tacpassd
+       ```
 
-5. Check the application logs to verify that Tacpassd has started successfully.
+    4. Check the application logs to verify that Tacpassd has started successfully.
 
-Keep Tacpassd running while clients connect to your server or running on background.
+  </Fragment>
+</OSTabs>
+
+Keep Tacpassd running while clients connect to your server. You can also configure it to run in the background.
 
 ## Access Vault from Tacpassd
-1. To access vault, you have to use Tacenva Desktop or Tacpass TUI. For the first time, you have to init access by command
+
+To access a vault, you need to use Tacenva Desktop or Tacpass TUI.
+
+1. Initialize access for an access group using the following command:
 
    ```bash
-   tacpassd --init-access <group name>
+   tacpassd --init-access <group-name>
    ```
 
-2. Copy the secret key from the screen.
-3. Save secret key on Tacenva Desktop or Tacpass TUI.
-4. Run this command to approve new user and follow instruction.
+2. Copy the secret key displayed in the terminal.
+
+3. Save the secret key in Tacenva Desktop or Tacpass TUI.
+
+4. Approve the new user by running:
 
    ```bash
    tacpassd --user-status
    ```
 
-5. Check again your Tacenva Desktop or Tacpass TUI.
+5. Follow the instructions to approve the user.
+
+6. Return to Tacenva Desktop or Tacpass TUI and check the connection status.

@@ -1,0 +1,281 @@
+
+---
+interface Props {
+  syncKey?: string;
+}
+
+const { syncKey = 'os' } = Astro.props;
+const id = `os-tabs-${crypto.randomUUID()}`;
+---
+
+<div
+  id={id}
+  class="os-tabs"
+  data-os-tabs={syncKey}
+  data-ready="false"
+>
+  <div class="os-tabs__list" role="tablist" aria-label="Operating system">
+    <button
+      type="button"
+      class="os-tabs__tab"
+      role="tab"
+      data-os-tab="windows"
+      aria-selected="false"
+      tabindex="-1"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M2 5.1 10.7 4v7.9H2V5.1Zm9.7-1.2L22 2.5v9.4H11.7V3.9ZM2 12.9h8.7v7.9L2 19.6v-6.7Zm9.7 0H22v9.4l-10.3-1.4v-8Z"
+        />
+      </svg>
+      Windows
+    </button>
+
+    <button
+      type="button"
+      class="os-tabs__tab"
+      role="tab"
+      data-os-tab="linux"
+      aria-selected="false"
+      tabindex="-1"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M12 2.2c-3.1 0-4.5 2.6-4.5 5.6v3.1c-.8.8-1.7 1.8-2.2 3.1-.5 1.4-.3 2.7.6 3.4.3.3.7.4 1.1.4.1 1.3.9 2.4 2.2 2.4.8 0 1.3-.3 1.8-.7.3.2.7.3 1.1.3s.8-.1 1.1-.3c.5.4 1 .7 1.8.7 1.3 0 2.1-1.1 2.2-2.4.4 0 .8-.1 1.1-.4.9-.7 1.1-2 .6-3.4-.5-1.3-1.4-2.3-2.2-3.1V7.8c-.1-3-1.5-5.6-4.7-5.6Zm-2 5.1c.5 0 .8.4.8.9s-.3.9-.8.9-.8-.4-.8-.9.3-.9.8-.9Zm4 0c.5 0 .8.4.8.9s-.3.9-.8.9-.8-.4-.8-.9.3-.9.8-.9ZM9.5 12c.7.6 1.5.9 2.5.9s1.8-.3 2.5-.9v1.5c-.7.7-1.6 1-2.5 1s-1.8-.3-2.5-1V12Zm-2.7 4.5c-.3-.2-.3-.8 0-1.3.2-.4.5-.8.8-1.1.1.6.5 1.1 1 1.5-.5.5-1.2 1-1.8.9Zm10.4 0c-.6.1-1.3-.4-1.8-.9.5-.4.9-.9 1-1.5.3.3.6.7.8 1.1.3.5.3 1.1 0 1.3Z"
+        />
+      </svg>
+      Linux
+    </button>
+
+    <button
+      type="button"
+      class="os-tabs__tab"
+      role="tab"
+      data-os-tab="macos"
+      aria-selected="false"
+      tabindex="-1"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8s-1.8-.8-3-.8c-1.6 0-3.1 1-3.9 2.4-1.7 2.9-.4 7.1 1.2 9.4.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.7-.7 3.2-.7s1.9.7 3.2.7c1.3 0 2.1-1.1 2.9-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-3-.9-3-4.4ZM14.2 6.4c.6-.8 1-1.9.9-3-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3Z"
+        />
+      </svg>
+      macOS
+    </button>
+  </div>
+
+  <div class="os-tabs__panel" role="tabpanel" data-os-panel="windows">
+    <slot name="windows" />
+  </div>
+
+  <div class="os-tabs__panel" role="tabpanel" data-os-panel="linux">
+    <slot name="linux" />
+  </div>
+
+  <div class="os-tabs__panel" role="tabpanel" data-os-panel="macos">
+    <slot name="macos" />
+  </div>
+</div>
+
+<script>
+  const STORAGE_PREFIX = 'tacenva-os-';
+  const VALID_OS = ['windows', 'linux', 'macos'];
+
+  function detectOS(): string {
+    const platform =
+      navigator.userAgentData?.platform ||
+      navigator.platform ||
+      navigator.userAgent;
+
+    if (/windows/i.test(platform)) return 'windows';
+    if (/macintosh|mac os|macintel|darwin/i.test(platform)) return 'macos';
+    if (/linux|x11/i.test(platform)) return 'linux';
+
+    return 'windows';
+  }
+
+  function getSavedOS(syncKey: string): string {
+    try {
+      const saved = localStorage.getItem(STORAGE_PREFIX + syncKey);
+
+      if (VALID_OS.includes(saved || '')) {
+        return saved!;
+      }
+    } catch {
+      // Use automatic detection if local storage is unavailable.
+    }
+
+    return detectOS();
+  }
+
+  function setActiveOS(
+    syncKey: string,
+    os: string,
+    persist = true
+  ) {
+    if (!VALID_OS.includes(os)) return;
+
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_PREFIX + syncKey, os);
+      } catch {
+        // Continue without persistence.
+      }
+    }
+
+    document
+      .querySelectorAll<HTMLElement>('[data-os-tabs]')
+      .forEach((group) => {
+        if (group.dataset.osTabs !== syncKey) return;
+
+        group.dataset.ready = 'true';
+
+        group
+          .querySelectorAll<HTMLButtonElement>('[data-os-tab]')
+          .forEach((tab) => {
+            const active = tab.dataset.osTab === os;
+
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+          });
+
+        group
+          .querySelectorAll<HTMLElement>('[data-os-panel]')
+          .forEach((panel) => {
+            panel.hidden = panel.dataset.osPanel !== os;
+          });
+      });
+
+    window.dispatchEvent(
+      new CustomEvent('tacenva:os-change', {
+        detail: { syncKey, os },
+      })
+    );
+  }
+
+  function initializeOSTabs() {
+    const groups = document.querySelectorAll<HTMLElement>(
+      '[data-os-tabs]'
+    );
+
+    const initializedKeys = new Set<string>();
+
+    groups.forEach((group) => {
+      const syncKey = group.dataset.osTabs || 'os';
+
+      if (initializedKeys.has(syncKey)) return;
+
+      initializedKeys.add(syncKey);
+      setActiveOS(syncKey, getSavedOS(syncKey), false);
+    });
+  }
+
+  initializeOSTabs();
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const tab = target.closest<HTMLButtonElement>('[data-os-tab]');
+    if (!tab) return;
+
+    const group = tab.closest<HTMLElement>('[data-os-tabs]');
+    if (!group) return;
+
+    setActiveOS(
+      group.dataset.osTabs || 'os',
+      tab.dataset.osTab || 'windows'
+    );
+  });
+
+  document.addEventListener('astro:page-load', initializeOSTabs);
+</script>
+
+<style>
+  .os-tabs {
+    margin-block: 1rem;
+  }
+
+  .os-tabs:not([data-ready="true"]) {
+    visibility: hidden;
+  }
+
+  .os-tabs__list {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+
+  .os-tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.65rem 1rem;
+    margin: 0 0 -1px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .os-tabs__tab svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  .os-tabs__tab:hover {
+    color: var(--sl-color-text);
+  }
+
+  .os-tabs__tab[aria-selected="true"] {
+    border-bottom-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+
+  .os-tabs__tab:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -2px;
+  }
+
+  .os-tabs__panel {
+    box-sizing: border-box;
+    min-height: 0;
+    padding-top: 1rem;
+  }
+
+  .os-tabs__panel > :first-child {
+    margin-top: 0;
+  }
+
+  .os-tabs__panel > :last-child {
+    margin-bottom: 0;
+  }
+
+  .os-tabs__panel[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 480px) {
+    .os-tabs__tab {
+      flex: 1;
+      gap: 0.4rem;
+      padding-inline: 0.5rem;
+      font-size: 0.85rem;
+    }
+  }
+</style>
