@@ -1,0 +1,54 @@
+---
+title: About
+description: The server-side component and Source of Truth for Tacenva password vaults and environment configurations.
+---
+
+## Purpose
+
+Tacenva Daemon is the server-side component of the Tacenva ecosystem. It acts as the Source of Truth for password vaults and environment configurations, providing centralized data management and synchronization for connected clients.
+
+For password management, clients maintain local replicas of their vaults, allowing them to access and manage passwords independently of the server's availability. When connected, clients can synchronize their local data with the Source of Truth to keep their replicas up to date.
+
+Tacenva Daemon also provides environment configuration management through Tacvars. It allows software developers, network engineers, and DevOps teams to organize, manage, and share environment variables and secrets across services and environments without relying on third-party configuration management servers.
+
+Tacenva Daemon is optional. Local password management does not require a running server. A server is needed when remote access, centralized coordination, synchronization between devices, or shared environment configuration management is required.
+
+## Features
+
+### Password Vault Management
+
+- Centralized password vault management
+- Remote vault access
+- Vault and password record management
+- Client authentication and enrollment
+- User approval and revocation
+- Access control and permission management
+- Vault synchronization across devices
+
+### Environment Configuration Management
+
+- Centralized environment configuration management
+- Service-based configuration organization
+- Environment variable and secret management
+- Multiple environments per service
+- Environment access control and permissions
+- Secure synchronization of environment configurations
+- Support for local-only environment values
+- Environment configuration sharing across team members
+
+### Server Infrastructure
+
+- HTTPS communication
+- TLS support
+- Self-hosted deployment
+- Centralized Source of Truth for connected clients
+
+## Security
+
+Communication between clients and Tacenva Daemon is protected by HTTPS.
+
+For password vaults, Tacenva Daemon acts as the Source of Truth but does not possess the cryptographic material required to decrypt vault contents. Password data remains encrypted, and only authorized clients with the appropriate cryptographic keys can access its contents.
+
+Environment configurations and secrets are also protected through encryption. The daemon manages their storage, access control, and synchronization while handling the decryption required by authorized operations.
+
+This separates the responsibility of maintaining authoritative data from the ability to access its contents. Tacenva Daemon coordinates storage, synchronization, and permissions while keeping sensitive data protected.

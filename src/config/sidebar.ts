@@ -29,6 +29,33 @@ export const sidebar: StarlightConfig['sidebar'] = [
     ],
   },
   {
+    label: 'Daemon',
+    items: [
+      {
+        label: 'About',
+        link: '/tacenva-daemon/about/',
+      },
+      {
+        label: 'Getting Started',
+        link: '/tacenva-daemon/getting-started/',
+      },
+      {
+        label: 'Documentation',
+        items: [
+          {
+            autogenerate: {
+              directory: 'tacenva-daemon/docs',
+            },
+          },
+        ],
+      },
+      {
+        label: 'Releases',
+        link: '/tacenva-daemon/releases/',
+      },
+    ],
+  },
+  {
     label: 'Tacpassd',
     items: [
       {

@@ -6,6 +6,10 @@ const tools = [
     title: 'Tacpassd',
   },
   {
+    prefix: '/tacenva-daemon/',
+    title: 'Daemon',
+  },
+  {
     prefix: '/tacenva-desktop/',
     title: 'Tacenva Desktop',
   },

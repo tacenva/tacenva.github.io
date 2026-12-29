@@ -1,0 +1,117 @@
+
+---
+title: Getting Started
+description: Set up and run Tacenva Daemon as your Source of Truth server.
+---
+
+import OSTabs from '../../../components/OSTabs.astro';
+
+## Download
+
+Download the latest Tacenva Daemon release from the [Release Page](../releases/).
+
+Choose the archive that matches your operating system and extract it to your preferred directory.
+
+<OSTabs syncKey="os">
+  <Fragment slot="windows">
+
+    Extract the archive to a directory such as:
+
+    ```text
+    C:\Program Files\Tacenva
+    ```
+
+  </Fragment>
+  <Fragment slot="linux">
+
+    Extract the archive to a directory such as:
+
+    ```text
+    /opt/tacenva
+    ```
+
+  </Fragment>
+  <Fragment slot="macos">
+
+    Extract the archive to a directory such as:
+
+    ```text
+    /opt/tacenva
+    ```
+
+  </Fragment>
+</OSTabs>
+
+## Run for the First Time
+
+<OSTabs syncKey="os">
+  <Fragment slot="windows">
+
+    1. Open the extracted directory.
+    2. Double-click `tacenva-daemon.exe` to start the server.
+    3. Check the application logs to verify that Tacenva Daemon has started successfully.
+
+  </Fragment>
+  <Fragment slot="linux">
+
+    1. Open a terminal in the extracted directory.
+    2. Make the binary executable:
+
+       ```bash
+       chmod +x tacenva-daemon
+       ```
+
+    3. Start Tacenva Daemon:
+
+       ```bash
+       ./tacenva-daemon
+       ```
+
+    4. Check the application logs to verify that Tacenva Daemon has started successfully.
+
+  </Fragment>
+  <Fragment slot="macos">
+
+    1. Open a terminal in the extracted directory.
+    2. Make the binary executable:
+
+       ```bash
+       chmod +x tacenva-daemon
+       ```
+
+    3. Start Tacenva Daemon:
+
+       ```bash
+       ./tacenva-daemon
+       ```
+
+    4. Check the application logs to verify that Tacenva Daemon has started successfully.
+
+  </Fragment>
+</OSTabs>
+
+Keep Tacenva Daemon running while clients connect to your server. You can also configure it to run in the background.
+
+## Access Vault from Tacenva Daemon
+
+To access a vault, you need to use Tacenva Desktop or Tacpass TUI.
+
+1. Initialize access for an access group using the following command:
+
+   ```bash
+   tacenva-daemon --init-access <group-name>
+   ```
+
+2. Copy the secret key displayed in the terminal.
+
+3. Save the secret key in Tacenva Desktop or Tacpass TUI.
+
+4. Approve the new user by running:
+
+   ```bash
+   tacenva-daemon --user-status
+   ```
+
+5. Follow the instructions to approve the user.
+
+6. Return to Tacenva Desktop or Tacpass TUI and check the connection status.
